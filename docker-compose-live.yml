@@ -1,0 +1,95 @@
+services:
+  frontend:
+    container_name: ${APP_PREFIX}_live
+    image: supermariux/wordpress:7.1-php8.5-fpm
+    restart: unless-stopped
+    links:
+      - database
+    depends_on:
+      - database
+    networks:
+      - public
+      - internal
+    volumes:
+      - wp-data:/var/www/html
+      # # Override image files with custom files
+      # - ./wp/plugins /var/www/html/wp-content/plugins:rw
+      # - ./wp/themes  /var/www/html/wp-content/themes:rw
+      # - ./wp/uploads /var/www/html/wp-content/uploads:rw
+      # # Wordfence WAF
+      # - ./wp/wordfence-waf.php:/var/www/html/wordfence-waf.php:rw
+      # - ./wp/wflogs:/var/www/html/wp-content/wflogs:rw
+      # # Wordfence caching
+      # - ./wp/advanced-cache.php:/var/www/html/wp-content/advanced-cache.php:rw
+      # - ./wp/wp-cache-config.php:/var/www/html/wp-content/wp-cache-config.php:rw
+    environment:
+      - WORDPRESS_DOMAIN="https://${APP_HOST:-website.uk}:${APP_PORT:-8082}/"
+      - WORDPRESS_DEBUG=${WORDPRESS_DEBUG:-false}
+      - WP_DEBUG_LOG=${WORDPRESS_DEBUG:-false}
+      - WP_DEBUG=${WORDPRESS_DEBUG:-false}
+      - WP_DEBUG_DISPLAY=${WORDPRESS_DEBUG:-false}
+      - WORDPRESS_ENABLE_REVERSE_PROXY=true
+      - WORDPRESS_ENABLE_XML_RPC=false
+      - WP_CACHE=true
+      - WORDPRESS_FIRST_NAME=${WORDPRESS_USERNAME}
+      - WORDPRESS_LAST_NAME=${APP_PREFIX}
+      - |
+        WORDPRESS_CONFIG_EXTRA=
+        define('WP_ALLOW_REPAIR', 'repair');
+        define('FS_METHOD', 'direct');
+        define('WP_HOME', 'https://${APP_HOST:-website.uk}:${APP_PORT:-8082}/');
+        define('WP_SITEURL', 'https://${APP_HOST:-website.uk}:${APP_PORT:-8082}/');
+        define('WPLANG', 'en_GB');
+        date_default_timezone_set('Europe/London');
+        # define('DOMAIN_CURRENT_SITE', '${APP_HOST:-website.uk}:${APP_PORT:-8082}');
+        # define('SITE_ID_CURRENT_SITE', 1);
+        # define('BLOG_ID_CURRENT_SITE', 1);
+        # define('WP_ALLOW_MULTISITE', ('${WORDPRESS_MULTISITE}'=='1') ? true : false );
+        # define('MULTISITE', ('${WORDPRESS_MULTISITE}'=='1') ? true : false);
+        # define('WORDPRESS_ENABLE_MULTISITE', ('${WORDPRESS_MULTISITE}'=='1') ? true : false);
+        # define('SUBDOMAIN_INSTALL', ('${WORDPRESS_MULTISITE}'=='1') ? true : false);
+        # define('PATH_CURRENT_SITE', '/');
+      - TZ=Europe/London
+  database:
+    container_name: ${APP_PREFIX}_db
+    image: supermariux/mariadb:10.11
+    restart: unless-stopped
+    networks:
+      - internal
+    command: [ "mysqld", "--explicit_defaults_for_timestamp" ]
+    volumes:
+      - ./docker/mysql:/etc/mysql/conf.d:ro
+      - ./docker/db:/docker-entrypoint-initdb.d/
+      # - ./docker/db/backup-2025.sql:/var/backups/
+      - db-data:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${WORDPRESS_DB_NAME:-wordpress}
+      - MYSQL_USER=${WORDPRESS_DB_USERNAME:-wpdbuser}
+      - MYSQL_PASSWORD=${WORDPRESS_DB_PASSWORD:-wpdbpassword}
+      - TZ=Europe/London
+  proxy:
+    container_name: ${APP_PREFIX}_proxy
+    image: nginx:latest
+    restart: on-failure
+    ports:
+      - ${APP_PORT:-8082}:443
+    networks:
+      - public
+    volumes_from:
+      - frontend
+    volumes:
+      - ./nginx:/etc/nginx/conf.d/:ro
+      - ./ssl:/etc/letsencrypt/live/${APP_HOST:-website.uk}:rw
+    environment:
+      - NGINX_HOST=${APP_HOST:-website.uk}
+      - NGINX_PORT=443
+      - TZ=Europe/London
+volumes:
+  wp-data:
+  db-data:
+networks:
+  public:
+    driver: bridge
+  internal:
+    driver: bridge

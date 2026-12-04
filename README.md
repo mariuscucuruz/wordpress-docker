@@ -24,6 +24,14 @@
     
     `https://{APP_HOST}:{APP_PORT}/wp-admin`.
 
+7. Build your docker images (amend `image: supermariux/xxx:xxx`) and deploy using `docker-compose-live.yml`:
+
+    ```
+    docker compose build --no-cache
+    docker push {image:tag}
+    docker compose -f docker-compose-live.yml up -d --remove-orphans --force-recreate
+    ```
+
 
 ## Notes
 
