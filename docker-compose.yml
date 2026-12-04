@@ -24,12 +24,6 @@ services:
       - ./wp/llms.txt:/var/www/html/llms.txt:cached
       - ./wp/robots.txt:/var/www/html/robots.txt:cached
       - ./wp:/var/www/html/wp-content:rw
-      # # Wordfence WAF
-      # - ./wp/wordfence-waf.php:/var/www/html/wordfence-waf.php:rw
-      # - ./wp/wflogs:/var/www/html/wp-content/wflogs:rw
-      # # Wordfence caching
-      # - ./wp/advanced-cache.php:/var/www/html/wp-content/advanced-cache.php:rw
-      # - ./wp/wp-cache-config.php:/var/www/html/wp-content/wp-cache-config.php:rw
       - ./docker/php/:/usr/local/etc/php/conf.d/:ro
     environment:
       - WORDPRESS_DOMAIN="https://${APP_HOST:-website.uk}:${APP_PORT:-8082}/"
@@ -50,14 +44,6 @@ services:
         define('WP_SITEURL', 'https://${APP_HOST:-website.uk}:${APP_PORT:-8082}/');
         define('WPLANG', 'en_GB');
         date_default_timezone_set('Europe/London');
-        # define('DOMAIN_CURRENT_SITE', '${APP_HOST:-website.uk}:${APP_PORT:-8082}');
-        # define('SITE_ID_CURRENT_SITE', 1);
-        # define('BLOG_ID_CURRENT_SITE', 1);
-        # define('WP_ALLOW_MULTISITE', ('${WORDPRESS_MULTISITE}'=='1') ? true : false );
-        # define('MULTISITE', ('${WORDPRESS_MULTISITE}'=='1') ? true : false);
-        # define('WORDPRESS_ENABLE_MULTISITE', ('${WORDPRESS_MULTISITE}'=='1') ? true : false);
-        # define('SUBDOMAIN_INSTALL', ('${WORDPRESS_MULTISITE}'=='1') ? true : false);
-        # define('PATH_CURRENT_SITE', '/');
       - TZ=Europe/London
   database:
     container_name: ${APP_PREFIX}_db
