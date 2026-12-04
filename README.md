@@ -2,7 +2,9 @@
 
 1. Copy `example.env` as `.env` and update contents as needed.
 
-    Pay extra attention to `APP_PORT` and `APP_HOST`, as well as all the `APP_USER_*` variables.
+    Pay extra attention to `APP_PORT` and `APP_HOST`, as well as all the `WORDPRESS_*` variables.
+
+2. Update `docker/nginx/proxy.conf` with the TLDn you want to use (default 'www.website.uk').
 
 3. Run `docker compose build` to build Docker images.
 
@@ -11,6 +13,16 @@
 5. Run `docker compose up -d --force-recreate --build --remove-orphans` to start containers.
 
     Log into WordPress admin dashboard at `https://127.0.0.1:{APP_PORT}/wp-admin`.
+
+6. To use your custom domain you might need to add an entry in your `hosts` file (on the host, not container):
+
+    ```
+    {APP_HOST}  127.0.0.1
+    ```
+
+    Then you should be able to just log into WordPress admin dashboard at 
+    
+    `https://{APP_HOST}:{APP_PORT}/wp-admin`.
 
 
 ## Notes
