@@ -3,13 +3,13 @@
 CURRENT_DIR="$(dirname "$(readlink -f "$0")")"
 APP_ROOT_DIR="${CURRENT_DIR}/../"
 
-if [ -f "${APP_ROOT_DIR}/.env" ]; then
+if [ -f "${APP_ROOT_DIR}.env" ]; then
   echo "Source all environment variables from .env file..."
   set -o allexport
   source .env
   set +o allexport
 else
-  echo "Cannot find the .env file. Exiting..."
+  echo "Cannot find ENV in ${APP_ROOT_DIR}. Exiting..."
   exit 1
 fi
 
